@@ -10,11 +10,48 @@
 </head>
 <body>
   <header class="barre">
-    <h1 class="barre__titre">
-      <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-      Palettes
-    </h1>
-    <p class="barre__astuce">Appuyez sur <kbd>Espace</kbd> pour générer</p>
+    <div class="barre__gauche">
+      <h1 class="barre__titre">
+        <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        Palettes
+      </h1>
+      <div class="barre__outils">
+        <button id="btn-annuler" class="btn-icone" type="button" title="Annuler"
+                aria-label="Revenir à la palette précédente">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+        </button>
+        <button id="btn-verrous" class="btn-icone" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="anse" d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            <rect x="5" y="11" width="14" height="10" rx="2"/>
+          </svg>
+        </button>
+        <button id="btn-image" class="btn-icone" type="button" title="Palette depuis une image"
+                aria-label="Extraire une palette d'une image">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 17 5-5 4 4 3-3 6 5M15.5 8.5h.01"/></svg>
+        </button>
+        <input id="fichier-image" type="file" accept="image/*" hidden>
+        <button id="btn-verifier" class="btn-icone" type="button" title="Contraste et daltonisme" aria-haspopup="dialog"
+                aria-label="Vérifier le contraste et simuler le daltonisme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button id="btn-partager" class="btn-icone" type="button" title="Copier le lien"
+                aria-label="Copier le lien de la palette">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+        </button>
+        <button id="btn-exporter" class="btn-icone" type="button" title="Exporter" aria-haspopup="dialog"
+                aria-label="Exporter la palette">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M4 20h16"/></svg>
+        </button>
+        <button id="btn-theme" class="btn-icone" type="button" title="Changer de thème"
+                aria-label="Basculer entre thème clair et thème sombre">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <button id="btn-generer" class="btn btn-generer" type="button"
+            aria-label="Générer une nouvelle palette" aria-keyshortcuts="Space">Générer <kbd>Espace</kbd></button>
 
     <div class="barre__actions">
       <label class="harmonie">
@@ -23,11 +60,11 @@
           <option value="aleatoire">Aléatoire</option>
           <option value="analogue">Analogue</option>
           <option value="complementaire">Complémentaire</option>
+          <option value="triadique">Triadique</option>
+          <option value="tetradique">Tétradique</option>
           <option value="monochrome">Monochrome</option>
         </select>
       </label>
-      <button id="btn-generer" class="btn btn--principal" type="button"
-              aria-label="Générer une nouvelle palette">Générer</button>
       <button id="btn-sauver" class="btn" type="button"
               aria-label="Sauvegarder la palette dans les favoris">Sauvegarder</button>
       <button id="btn-favoris" class="btn" type="button" aria-haspopup="dialog"
@@ -40,26 +77,117 @@
   <!-- Modèle d'une colonne de couleur, cloné 5 fois par le script -->
   <template id="modele-couleur">
     <section class="couleur">
-      <button class="couleur__hex" type="button"></button>
-      <button class="couleur__verrou" type="button" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path class="anse" d="M8 11V7a4 4 0 0 1 8 0v4"/>
-          <rect x="5" y="11" width="14" height="10" rx="2"/>
-        </svg>
-      </button>
+      <div class="couleur__codes">
+        <button class="couleur__hex" type="button"></button>
+        <button class="couleur__valeur couleur__rgb" type="button"></button>
+        <button class="couleur__valeur couleur__hsl" type="button"></button>
+      </div>
+      <div class="couleur__outils">
+        <button class="couleur__verrou" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="anse" d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            <rect x="5" y="11" width="14" height="10" rx="2"/>
+          </svg>
+        </button>
+        <button class="couleur__poignee" type="button" title="Glisser pour déplacer">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>
+          </svg>
+        </button>
+      </div>
     </section>
   </template>
 
-  <dialog id="favoris" class="favoris" aria-labelledby="favoris-titre">
-    <div class="favoris__contenu">
-      <div class="favoris__entete">
+  <dialog id="favoris" class="fenetre" aria-labelledby="favoris-titre">
+    <div class="fenetre__contenu">
+      <div class="fenetre__entete">
         <h2 id="favoris-titre">Palettes favorites</h2>
-        <button id="btn-fermer" class="btn-icone" type="button" aria-label="Fermer les favoris">&times;</button>
+        <button class="btn-icone btn-fermer" type="button" aria-label="Fermer les favoris">&times;</button>
       </div>
       <p id="favoris-vide" class="favoris__vide">Aucune palette sauvegardée pour le moment.</p>
       <ul id="favoris-liste" class="favoris__liste"></ul>
     </div>
   </dialog>
+
+  <dialog id="export" class="fenetre" aria-labelledby="export-titre">
+    <div class="fenetre__contenu">
+      <div class="fenetre__entete">
+        <h2 id="export-titre">Exporter la palette</h2>
+        <button class="btn-icone btn-fermer" type="button" aria-label="Fermer l'export">&times;</button>
+      </div>
+      <div class="export__choix">
+        <button class="btn" type="button" data-format="png">Image PNG</button>
+        <button class="btn" type="button" data-format="css">Variables CSS</button>
+        <button class="btn" type="button" data-format="json">Fichier JSON</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="verification" class="fenetre" aria-labelledby="verification-titre">
+    <div class="fenetre__contenu">
+      <div class="fenetre__entete">
+        <h2 id="verification-titre">Vérifier la palette</h2>
+        <button class="btn-icone btn-fermer" type="button" aria-label="Fermer la vérification">&times;</button>
+      </div>
+
+      <h3>Contraste</h3>
+      <div class="contraste__choix">
+        <label>Texte <select id="contraste-texte" class="harmonie__choix"></select></label>
+        <label>Fond <select id="contraste-fond" class="harmonie__choix"></select></label>
+      </div>
+      <p id="contraste-apercu" class="contraste__apercu">Exemple de texte</p>
+      <output id="contraste-resultat" class="contraste__resultat" for="contraste-texte contraste-fond"></output>
+
+      <h3>Daltonisme</h3>
+      <ul class="visions">
+        <li>
+          <span>Vision habituelle</span>
+          <div class="bandes"></div>
+        </li>
+        <li>
+          <span>Protanopie (rouge)</span>
+          <div class="bandes" style="filter: url(#protanopie)"></div>
+        </li>
+        <li>
+          <span>Deutéranopie (vert)</span>
+          <div class="bandes" style="filter: url(#deuteranopie)"></div>
+        </li>
+        <li>
+          <span>Tritanopie (bleu)</span>
+          <div class="bandes" style="filter: url(#tritanopie)"></div>
+        </li>
+        <li>
+          <span>Achromatopsie (aucune couleur)</span>
+          <div class="bandes" style="filter: url(#achromatopsie)"></div>
+        </li>
+      </ul>
+    </div>
+  </dialog>
+
+  <!-- Simulation du daltonisme : matrices de Machado, Oliveira et Fernandes (2009) -->
+  <svg class="filtres" width="0" height="0" aria-hidden="true">
+    <filter id="protanopie">
+      <feColorMatrix values="0.152286 1.052583 -0.204868 0 0
+                             0.114503 0.786281 0.099216 0 0
+                             -0.003882 -0.048116 1.051998 0 0
+                             0 0 0 1 0"/>
+    </filter>
+    <filter id="deuteranopie">
+      <feColorMatrix values="0.367322 0.860646 -0.227968 0 0
+                             0.280085 0.672501 0.047413 0 0
+                             -0.011820 0.042940 0.968881 0 0
+                             0 0 0 1 0"/>
+    </filter>
+    <filter id="tritanopie">
+      <feColorMatrix values="1.255528 -0.076749 -0.178779 0 0
+                             -0.078411 0.930809 0.147602 0 0
+                             0.004733 0.691367 0.303900 0 0
+                             0 0 0 1 0"/>
+    </filter>
+    <filter id="achromatopsie">
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </svg>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>

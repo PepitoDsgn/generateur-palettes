@@ -2,12 +2,14 @@
    Variables
    ========================================================== */
 :root {
-  --fond: #ffffff;
-  --texte: #1a1a1a;
-  --texte-doux: #6b6b6b;
-  --bordure: #e4e4e4;
-  --accent: #1a1a1a;
-  --accent-texte: #ffffff;
+  /* light-dark() suit le thème du système, ou celui choisi avec le bouton */
+  color-scheme: light dark;
+  --fond: light-dark(#ffffff, #161616);
+  --texte: light-dark(#1a1a1a, #f2f2f2);
+  --texte-doux: light-dark(#6b6b6b, #a8a8a8);
+  --bordure: light-dark(#e4e4e4, #3a3a3a);
+  --accent: light-dark(#1a1a1a, #f2f2f2);
+  --accent-texte: light-dark(#ffffff, #1a1a1a);
   --rayon: 10px;
   --hauteur-barre: 72px;
   --transition: 0.5s ease;
@@ -46,9 +48,12 @@ select {
    Barre d'outils
    ========================================================== */
 .barre {
-  display: flex;
+  position: relative;
+  z-index: 1; /* le halo du bouton passe au-dessus de la palette */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr; /* côtés égaux : le bouton reste au centre exact */
   align-items: center;
-  gap: 1rem 1.5rem;
+  gap: 0.75rem 1.5rem;
   min-height: var(--hauteur-barre);
   padding: 0.75rem 1.5rem;
   border-bottom: 1px solid var(--bordure);
@@ -93,15 +98,15 @@ select {
   70% { transform: translateY(2px); }
 }
 
-.barre__astuce {
-  margin: 0;
-  color: var(--texte-doux);
-  font-size: 0.875rem;
+.barre__gauche {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1rem;
 }
 
 kbd {
   padding: 0.1rem 0.4rem;
-  border: 1px solid var(--bordure);
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
   border-radius: 4px;
   font-family: inherit;
   font-size: 0.8rem;
@@ -109,10 +114,13 @@ kbd {
 
 .barre__actions {
   display: flex;
-  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 0.5rem;
-  margin-left: auto;
+}
+
+.barre__outils {
+  display: flex;
 }
 
 .harmonie {
@@ -151,15 +159,22 @@ kbd {
   transform: scale(0.95);
 }
 
-.btn--principal {
+.btn-generer {
+  height: 48px;
+  padding: 0 1.75rem;
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-texte);
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.btn-generer kbd {
+  margin-left: 0.4rem;
 }
 
 /* Halo aux couleurs de la palette affichée */
-.btn--principal:hover {
+.btn-generer:hover {
   border-color: var(--accent);
   box-shadow:
     -20px 6px 16px -8px var(--c1),
@@ -167,6 +182,13 @@ kbd {
     0 10px 16px -8px var(--c3),
     10px 8px 16px -8px var(--c4),
     20px 6px 16px -8px var(--c5);
+}
+
+/* Écran tactile : pas de barre d'espace */
+@media (hover: none) {
+  .btn-generer kbd {
+    display: none;
+  }
 }
 
 .btn:focus-visible,
@@ -183,6 +205,7 @@ kbd {
   display: flex;
   min-height: 0;
   overflow: hidden;
+  isolation: isolate; /* la colonne déplacée reste sous le message */
 }
 
 .couleur {
@@ -197,16 +220,11 @@ kbd {
     background-color var(--transition) calc(var(--i) * 60ms),
     color var(--transition) calc(var(--i) * 60ms),
     flex-grow 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1);
-  animation: montee 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--i) * 70ms) backwards;
-}
-
-/* Arrivée des colonnes à l'ouverture de la page */
-@keyframes montee {
-  from { transform: translateY(100%); }
 }
 
 /* La colonne active s'élargit, au survol comme au clavier */
-.couleur:has(:focus-visible) {
+.couleur:has(:focus-visible),
+.couleur.saisie {
   flex-grow: 1.5;
 }
 
@@ -216,8 +234,26 @@ kbd {
   }
 }
 
+/* La couleur déplacée passe au-dessus des autres */
+.couleur.saisie {
+  z-index: 1;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.35);
+}
+
+.couleur__codes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.couleur__outils {
+  display: flex;
+}
+
 .couleur__hex,
-.couleur__verrou {
+.couleur__valeur,
+.couleur__verrou,
+.couleur__poignee {
   border: none;
   border-radius: var(--rayon);
   background: transparent;
@@ -232,7 +268,25 @@ kbd {
   letter-spacing: 0.03em;
 }
 
-.couleur__verrou {
+.couleur__valeur {
+  padding: 0.3rem 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* touch-action : le doigt déplace la couleur au lieu de faire défiler la page */
+.couleur__poignee {
+  cursor: grab;
+  touch-action: none;
+}
+
+.couleur__poignee:active {
+  cursor: grabbing;
+}
+
+.couleur__verrou,
+.couleur__poignee {
   display: grid;
   place-items: center;
   width: 44px;
@@ -241,7 +295,9 @@ kbd {
 }
 
 .couleur__hex:hover,
-.couleur__verrou:hover {
+.couleur__valeur:hover,
+.couleur__verrou:hover,
+.couleur__poignee:hover {
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
 
@@ -249,11 +305,13 @@ kbd {
   transform: translateY(-4px) scale(1.06);
 }
 
-.couleur__verrou:hover {
+.couleur__verrou:hover,
+.couleur__poignee:hover {
   transform: scale(1.12);
 }
 
 .couleur__hex:active,
+.couleur__valeur:active,
 .couleur__verrou:active {
   transform: scale(0.94);
 }
@@ -279,11 +337,18 @@ kbd {
 
 .couleur__verrou:hover,
 .couleur__verrou:focus-visible,
+.couleur__poignee:hover,
+.couleur__poignee:focus-visible,
 .couleur__verrou[aria-pressed="true"] {
   opacity: 1;
 }
 
-.couleur__verrou svg {
+.couleur__poignee path {
+  stroke-width: 3;
+}
+
+.couleur__outils svg,
+.btn-icone svg {
   width: 22px;
   height: 22px;
   fill: none;
@@ -300,27 +365,31 @@ kbd {
   transition: transform 0.35s var(--rebond);
 }
 
-.couleur__verrou:hover .anse {
+.couleur__verrou:hover .anse,
+.btn-icone:hover .anse {
   transform: rotate(-15deg);
 }
 
-.couleur__verrou[aria-pressed="true"] .anse {
+.couleur__verrou[aria-pressed="true"] .anse,
+.btn-icone.ferme .anse {
   transform: none;
 }
 
 /* ==========================================================
-   Fenêtre des favoris
+   Fenêtres : favoris, export et vérification
    ========================================================== */
-.favoris {
+.fenetre {
   width: min(480px, calc(100% - 2rem));
   max-height: 80dvh;
   padding: 0;
   border: none;
   border-radius: 16px;
+  background: var(--fond);
+  color: var(--texte);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
 }
 
-.favoris[open] {
+.fenetre[open] {
   animation: apparition 0.35s var(--rebond);
 }
 
@@ -328,24 +397,91 @@ kbd {
   from { opacity: 0; transform: translateY(20px) scale(0.95); }
 }
 
-.favoris::backdrop {
+.fenetre::backdrop {
   background: rgba(0, 0, 0, 0.45);
 }
 
-.favoris__contenu {
+.fenetre__contenu {
   padding: 1.5rem;
 }
 
-.favoris__entete {
+.fenetre__entete {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
 }
 
-.favoris__entete h2 {
+.fenetre__entete h2 {
   margin: 0;
   font-size: 1.15rem;
+}
+
+.fenetre h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.contraste__choix {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.contraste__choix label {
+  flex: 1;
+  min-width: 0;
+  color: var(--texte-doux);
+  font-size: 0.85rem;
+}
+
+.contraste__choix select {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0 0.3rem;
+  font-size: 0.85rem;
+}
+
+.contraste__apercu {
+  margin: 0.75rem 0;
+  padding: 1rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  text-align: center;
+}
+
+.contraste__resultat {
+  font-size: 0.9rem;
+}
+
+.visions {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.visions .bandes {
+  height: 32px;
+  margin-top: 0.2rem;
+}
+
+/* Hors du flux, mais pas « display: none » : certains navigateurs ignoreraient les filtres */
+.filtres {
+  position: absolute;
+}
+
+.export__choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.export__choix .btn {
+  flex: 1;
+  white-space: nowrap;
 }
 
 .favoris__vide {
@@ -361,19 +497,43 @@ kbd {
 }
 
 .favori {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.25rem 0.5rem;
 }
 
-.favori__apercu {
-  flex: 1;
+.favori__nom {
+  grid-column: 1 / -1;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+
+.favori__nom::placeholder {
+  color: var(--texte-doux);
+  font-weight: 400;
+}
+
+.favori__nom:hover {
+  border-color: var(--bordure);
+}
+
+/* Aperçu d'une palette en bandes */
+.bandes {
   display: flex;
-  height: 48px;
-  padding: 0;
   overflow: hidden;
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
+}
+
+.favori__apercu {
+  height: 48px;
+  padding: 0;
   transition: transform 0.3s var(--rebond);
 }
 
@@ -385,12 +545,12 @@ kbd {
   outline-color: var(--accent);
 }
 
-.favori__apercu span {
+.bandes span {
   flex: 1;
   transition: flex-grow 0.3s ease;
 }
 
-.favori__apercu span:hover {
+.bandes span:hover {
   flex-grow: 2;
 }
 
@@ -409,6 +569,11 @@ kbd {
 
 .btn-icone:hover {
   background: var(--bordure);
+  transform: scale(1.1);
+}
+
+.btn-fermer:hover,
+.favori .btn-icone:hover {
   transform: rotate(90deg);
 }
 
@@ -438,34 +603,56 @@ kbd {
 /* ==========================================================
    Responsive : colonnes empilées sur mobile
    ========================================================== */
-@media (max-width: 768px) {
+@media (max-width: 1260px) {
+  .harmonie__libelle {
+    position: absolute; /* masqué à l'écran, toujours lu par les lecteurs d'écran */
+    clip-path: inset(50%);
+  }
+}
+
+/* Plus assez de place sur une ligne : trois rangées, « Générer » au milieu sur toute la largeur */
+@media (max-width: 1160px) {
   .barre {
-    flex-wrap: wrap;
+    grid-template-columns: minmax(0, 1fr);
     padding: 0.75rem 1rem;
   }
 
-  .barre__astuce {
-    display: none;
+  .barre__outils {
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 0;
   }
 
-  .barre__actions {
-    width: 100%;
-    margin-left: 0;
+  .barre__outils .btn-icone {
+    flex: 0 1 40px; /* les icônes se resserrent sur les très petits écrans */
+    min-width: 0;
   }
 
   .harmonie {
-    flex-basis: 100%;
+    flex: 1 1 90px;
+    min-width: 0;
   }
 
   .harmonie__choix {
-    flex: 1;
-  }
-
-  .btn {
-    flex: 1;
+    width: 100%;
     padding: 0 0.5rem;
   }
 
+  .barre__actions .btn {
+    flex: 1 0 auto;
+  }
+
+  .couleur__valeur {
+    padding-inline: 0.2rem;
+    font-size: 0.72rem;
+  }
+
+  .btn {
+    padding: 0 0.5rem;
+  }
+}
+
+@media (max-width: 768px) {
   .palette {
     flex-direction: column;
   }
@@ -473,15 +660,39 @@ kbd {
   .couleur {
     flex-direction: row;
     justify-content: space-between;
-    padding: 0 1rem;
+    padding: 0 0.5rem;
+  }
+
+  .couleur__codes {
+    flex-flow: row wrap;
   }
 
   .couleur__hex {
+    flex-basis: 100%;
+    padding: 0.15rem 0.2rem;
+    text-align: left;
+    transform-origin: left;
     font-size: 1.15rem;
+  }
+
+  .couleur__hex::before {
+    display: none;
+  }
+
+  .couleur__valeur {
+    padding-block: 0.1rem;
+    font-size: 0.75rem;
   }
 
   .couleur__verrou {
     opacity: 1;
+  }
+}
+
+/* Petits téléphones : le logo laisse la place aux outils */
+@media (max-width: 420px) {
+  .logo {
+    display: none;
   }
 }
 
