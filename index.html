@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Générateur de palettes de 5 couleurs harmonieuses : copie en un clic, verrouillage et favoris.">
+  <title>Générateur de palettes</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="barre">
+    <h1 class="barre__titre">
+      <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      Palettes
+    </h1>
+    <p class="barre__astuce">Appuyez sur <kbd>Espace</kbd> pour générer</p>
+
+    <div class="barre__actions">
+      <label class="harmonie">
+        <span class="harmonie__libelle">Harmonie</span>
+        <select id="harmonie" class="harmonie__choix">
+          <option value="aleatoire">Aléatoire</option>
+          <option value="analogue">Analogue</option>
+          <option value="complementaire">Complémentaire</option>
+          <option value="monochrome">Monochrome</option>
+        </select>
+      </label>
+      <button id="btn-generer" class="btn btn--principal" type="button"
+              aria-label="Générer une nouvelle palette">Générer</button>
+      <button id="btn-sauver" class="btn" type="button"
+              aria-label="Sauvegarder la palette dans les favoris">Sauvegarder</button>
+      <button id="btn-favoris" class="btn" type="button" aria-haspopup="dialog"
+              aria-label="Ouvrir les favoris">Favoris</button>
+    </div>
+  </header>
+
+  <main id="palette" class="palette" aria-label="Palette de couleurs"></main>
+
+  <!-- Modèle d'une colonne de couleur, cloné 5 fois par le script -->
+  <template id="modele-couleur">
+    <section class="couleur">
+      <button class="couleur__hex" type="button"></button>
+      <button class="couleur__verrou" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="anse" d="M8 11V7a4 4 0 0 1 8 0v4"/>
+          <rect x="5" y="11" width="14" height="10" rx="2"/>
+        </svg>
+      </button>
+    </section>
+  </template>
+
+  <dialog id="favoris" class="favoris" aria-labelledby="favoris-titre">
+    <div class="favoris__contenu">
+      <div class="favoris__entete">
+        <h2 id="favoris-titre">Palettes favorites</h2>
+        <button id="btn-fermer" class="btn-icone" type="button" aria-label="Fermer les favoris">&times;</button>
+      </div>
+      <p id="favoris-vide" class="favoris__vide">Aucune palette sauvegardée pour le moment.</p>
+      <ul id="favoris-liste" class="favoris__liste"></ul>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
