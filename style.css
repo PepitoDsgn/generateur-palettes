@@ -1,0 +1,496 @@
+/* ==========================================================
+   Variables
+   ========================================================== */
+:root {
+  --fond: #ffffff;
+  --texte: #1a1a1a;
+  --texte-doux: #6b6b6b;
+  --bordure: #e4e4e4;
+  --accent: #1a1a1a;
+  --accent-texte: #ffffff;
+  --rayon: 10px;
+  --hauteur-barre: 72px;
+  --transition: 0.5s ease;
+  --rebond: cubic-bezier(0.34, 1.56, 0.64, 1);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fond);
+  color: var(--texte);
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ==========================================================
+   Barre d'outils
+   ========================================================== */
+.barre {
+  display: flex;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  min-height: var(--hauteur-barre);
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.barre__titre {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Logo : cinq pastilles aux couleurs de la palette, qui font la vague au survol */
+.logo {
+  display: flex;
+}
+
+.logo i {
+  width: 14px;
+  height: 14px;
+  margin-right: -4px;
+  border-radius: 50%;
+  transition: background-color var(--transition);
+}
+
+.logo i:nth-child(1) { background: var(--c1); }
+.logo i:nth-child(2) { background: var(--c2); animation-delay: 0.06s; }
+.logo i:nth-child(3) { background: var(--c3); animation-delay: 0.12s; }
+.logo i:nth-child(4) { background: var(--c4); animation-delay: 0.18s; }
+.logo i:nth-child(5) { background: var(--c5); animation-delay: 0.24s; }
+
+.barre__titre:hover .logo i {
+  animation-name: vague;
+  animation-duration: 0.5s;
+}
+
+@keyframes vague {
+  40% { transform: translateY(-9px); }
+  70% { transform: translateY(2px); }
+}
+
+.barre__astuce {
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: 0.875rem;
+}
+
+kbd {
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--bordure);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.8rem;
+}
+
+.barre__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.harmonie {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--texte-doux);
+}
+
+.harmonie__choix,
+.btn {
+  height: 40px;
+  padding: 0 1rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond);
+  font-size: 0.9rem;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.3s, transform 0.3s var(--rebond);
+}
+
+.harmonie__choix {
+  color: var(--texte);
+}
+
+.btn:hover,
+.harmonie__choix:hover {
+  border-color: var(--texte-doux);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: scale(0.95);
+}
+
+.btn--principal {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-texte);
+  font-weight: 600;
+}
+
+/* Halo aux couleurs de la palette affichée */
+.btn--principal:hover {
+  border-color: var(--accent);
+  box-shadow:
+    -20px 6px 16px -8px var(--c1),
+    -10px 8px 16px -8px var(--c2),
+    0 10px 16px -8px var(--c3),
+    10px 8px 16px -8px var(--c4),
+    20px 6px 16px -8px var(--c5);
+}
+
+.btn:focus-visible,
+.harmonie__choix:focus-visible,
+.btn-icone:focus-visible {
+  outline-color: var(--accent);
+}
+
+/* ==========================================================
+   Palette : 5 grandes colonnes
+   ========================================================== */
+.palette {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.couleur {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem 0.5rem 3rem;
+  transition:
+    background-color var(--transition) calc(var(--i) * 60ms),
+    color var(--transition) calc(var(--i) * 60ms),
+    flex-grow 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  animation: montee 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--i) * 70ms) backwards;
+}
+
+/* Arrivée des colonnes à l'ouverture de la page */
+@keyframes montee {
+  from { transform: translateY(100%); }
+}
+
+/* La colonne active s'élargit, au survol comme au clavier */
+.couleur:has(:focus-visible) {
+  flex-grow: 1.5;
+}
+
+@media (hover: hover) {
+  .couleur:hover {
+    flex-grow: 1.5;
+  }
+}
+
+.couleur__hex,
+.couleur__verrou {
+  border: none;
+  border-radius: var(--rayon);
+  background: transparent;
+  transition: background-color 0.2s, opacity 0.2s, transform 0.3s var(--rebond);
+}
+
+.couleur__hex {
+  position: relative;
+  padding: 0.5rem;
+  font-size: clamp(1rem, 1.9vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.couleur__verrou {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  opacity: 0.8;
+}
+
+.couleur__hex:hover,
+.couleur__verrou:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.couleur__hex:hover {
+  transform: translateY(-4px) scale(1.06);
+}
+
+.couleur__verrou:hover {
+  transform: scale(1.12);
+}
+
+.couleur__hex:active,
+.couleur__verrou:active {
+  transform: scale(0.94);
+}
+
+/* Petite indication « Copier » au-dessus du code */
+.couleur__hex::before {
+  content: "Copier";
+  position: absolute;
+  inset: auto 0 100%;
+  font-size: 0.8rem;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.3s var(--rebond);
+  pointer-events: none;
+}
+
+.couleur__hex:hover::before,
+.couleur__hex:focus-visible::before {
+  opacity: 1;
+  transform: translateY(-4px);
+}
+
+.couleur__verrou:hover,
+.couleur__verrou:focus-visible,
+.couleur__verrou[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.couleur__verrou svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* L'anse pivote : ouverte par défaut, rabattue quand la couleur est verrouillée */
+.anse {
+  transform: rotate(-30deg);
+  transform-origin: 8px 11px;
+  transition: transform 0.35s var(--rebond);
+}
+
+.couleur__verrou:hover .anse {
+  transform: rotate(-15deg);
+}
+
+.couleur__verrou[aria-pressed="true"] .anse {
+  transform: none;
+}
+
+/* ==========================================================
+   Fenêtre des favoris
+   ========================================================== */
+.favoris {
+  width: min(480px, calc(100% - 2rem));
+  max-height: 80dvh;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.favoris[open] {
+  animation: apparition 0.35s var(--rebond);
+}
+
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+}
+
+.favoris::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.favoris__contenu {
+  padding: 1.5rem;
+}
+
+.favoris__entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.favoris__entete h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.favoris__vide {
+  color: var(--texte-doux);
+}
+
+.favoris__liste {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.favori {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.favori__apercu {
+  flex: 1;
+  display: flex;
+  height: 48px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  transition: transform 0.3s var(--rebond);
+}
+
+.favori__apercu:hover {
+  transform: scale(1.02);
+}
+
+.favori__apercu:focus-visible {
+  outline-color: var(--accent);
+}
+
+.favori__apercu span {
+  flex: 1;
+  transition: flex-grow 0.3s ease;
+}
+
+.favori__apercu span:hover {
+  flex-grow: 2;
+}
+
+.btn-icone {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--rayon);
+  background: transparent;
+  font-size: 1.5rem;
+  line-height: 1;
+  transition: background-color 0.2s, transform 0.3s var(--rebond);
+}
+
+.btn-icone:hover {
+  background: var(--bordure);
+  transform: rotate(90deg);
+}
+
+/* ==========================================================
+   Message de confirmation
+   ========================================================== */
+.toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--rayon);
+  background: var(--accent);
+  color: var(--accent-texte);
+  font-size: 0.9rem;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 1rem);
+  transition: opacity 0.25s, transform 0.4s var(--rebond);
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ==========================================================
+   Responsive : colonnes empilées sur mobile
+   ========================================================== */
+@media (max-width: 768px) {
+  .barre {
+    flex-wrap: wrap;
+    padding: 0.75rem 1rem;
+  }
+
+  .barre__astuce {
+    display: none;
+  }
+
+  .barre__actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .harmonie {
+    flex-basis: 100%;
+  }
+
+  .harmonie__choix {
+    flex: 1;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 0 0.5rem;
+  }
+
+  .palette {
+    flex-direction: column;
+  }
+
+  .couleur {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 0 1rem;
+  }
+
+  .couleur__hex {
+    font-size: 1.15rem;
+  }
+
+  .couleur__verrou {
+    opacity: 1;
+  }
+}
+
+/* Respect des préférences de mouvement réduit */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
